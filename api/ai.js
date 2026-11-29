@@ -1,6 +1,16 @@
 
 export default async function handler(req, res) {
-  // Endpoint kiểm tra backend
+  // Cho phép công cụ kiểm tra API truy cập NOVA
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Max-Age', '86400');
+
+  // Xử lý yêu cầu kiểm tra quyền truy cập CORS
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+
   if (req.method === 'GET') {
     return res.status(200).json({
       ok: true,
@@ -34,7 +44,7 @@ export default async function handler(req, res) {
 
     if (prompt.length > 10000) {
       return res.status(400).json({
-        error: 'Yêu cầu quá dài (tối đa 10.000 ký tự)'
+        error: 'Yêu cầu quá dài'
       });
     }
 
@@ -47,12 +57,10 @@ export default async function handler(req, res) {
           'x-goog-api-key': apiKey
         },
         body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: prompt }]
-            }
-          ],
+          contents: [{
+            role: 'user',
+            parts: [{ text: prompt }]
+          }],
           generationConfig: {
             temperature: 0.7,
             maxOutputTokens: 1200
@@ -66,7 +74,7 @@ export default async function handler(req, res) {
     if (!response.ok) {
       console.error('Gemini API error:', data);
       return res.status(502).json({
-        error: 'Gemini chưa xử lý được yêu cầu. Hãy kiểm tra API Key, hạn mức hoặc cấu hình model.'
+        error: 'Gemini chưa xử lý được yêu cầu. Kiểm tra API Key, hạn mức hoặc model.'
       });
     }
 
